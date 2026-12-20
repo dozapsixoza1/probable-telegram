@@ -20,6 +20,7 @@
 <section id="history" class="page"><div class="hero"><div class="eyebrow">ARCHIVE</div><h1>История запусков</h1><p>История хранится локально на этом устройстве.</p></div><div class="panel"><div id="historyList" class="empty">История пока пуста.</div><button class="btn secondary" id="clear">Очистить историю</button></div></section>
 </main>
 <script>
+const $=id=>document.getElementById(id);
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();if(tg?.initDataUnsafe?.user?.first_name)document.getElementById('connection').textContent='HI, '+tg.initDataUnsafe.user.first_name.toUpperCase();
 const API_BASE='https://probable-telegram.golandik2008.workers.dev';
 const authHeaders={'content-type':'application/json','x-telegram-init-data':tg?.initData||''};
@@ -30,7 +31,7 @@ $('verifyCode').onclick=async()=>{try{const {data}=await authCall('/api/auth/ver
 $('verifyPassword').onclick=async()=>{try{await authCall('/api/auth/password',{password:$('tgPassword').value});$('tgPassword').value='';await refreshAccount();}catch(e){$('accountStatus').textContent=e.message;$('accountStatus').classList.add('error');}};
 $('disconnectAccount').onclick=async()=>{try{await authCall('/api/auth/logout',{});await refreshAccount();}catch(e){$('accountStatus').textContent=e.message;$('accountStatus').classList.add('error');}}
 refreshAccount();
-const $=id=>document.getElementById(id);let rows=[],running=false,stopRequested=false,scanned=0,totalPosts=0;const histKey='guala_history_v1';
+let rows=[],running=false,stopRequested=false,scanned=0,totalPosts=0;const histKey='guala_history_v1';
 function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===name));}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
 function seeds(){return [...new Set($('seeds').value.split(/[\n,;\s]+/).map(x=>x.trim()).filter(Boolean))]}
