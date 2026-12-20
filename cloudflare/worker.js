@@ -20,7 +20,9 @@ async function sign(key, data) {
 }
 async function owner(request, env) {
   const raw = request.headers.get("x-telegram-init-data") || "";
-  if (!raw || !env.TELEGRAM_BOT_TOKEN || !env.ADMIN_TG_ID) throw new Error("Open GUALA from the Telegram bot.");
+  if (!raw) throw new Error("Telegram initData is missing. Close this page and open GUALA using the button inside the Telegram bot.");
+  if (!env.TELEGRAM_BOT_TOKEN) throw new Error("Cloudflare Worker is missing TELEGRAM_BOT_TOKEN.");
+  if (!env.ADMIN_TG_ID) throw new Error("Cloudflare Worker is missing ADMIN_TG_ID.");
   const p = new URLSearchParams(raw);
   const hash = p.get("hash");
   const user = JSON.parse(p.get("user") || "{}");
