@@ -1,14 +1,27 @@
 # TG Scraper Web
 
-Telegram public-channel research dashboard built with HTML/CSS/JavaScript and Vercel Functions (Node.js).
+Веб-панель для анализа публичной веб-ленты Telegram-канала. Стек: HTML/CSS/JavaScript + Vercel Functions (Node.js).
 
-## Deploy
-Import this repository into Vercel. Framework preset: Other. Build command: leave empty. Output directory: leave empty. Root directory: `./`.
+## Деплой в Vercel
+1. Импортируйте этот репозиторий в Vercel.
+2. Framework Preset: Other.
+3. Build Command и Output Directory оставьте пустыми (Vercel отдаёт index.html и запускает api/*.js как Functions).
+4. Node.js Runtime: актуальный LTS.
+5. При необходимости добавьте TG_PROXY_URL в Project → Settings → Environment Variables. Поддерживаются HTTP(S) и SOCKS4/5. Не храните учётные данные прокси в Git.
 
-Optional server-side proxy environment variable:
-`TG_PROXY_URL=https://user:password@host:port` or `socks5://user:password@host:port`.
+## Возможности текущей версии
+- Анализ публичного канала по t.me-ссылке или username.
+- Чтение доступной публичной веб-ленты и последних публикаций.
+- Подсчёт видимых просмотров и среднего охвата.
+- Фильтры по минимальным подписчикам, средним просмотрам и дате последней публикации.
+- Проверка наличия видимых ссылок на комментарии.
+- Исключение указанных публичных каналов.
+- Поиск ссылок на другие публичные каналы, размещённых в публикациях.
+- CSV-экспорт и локальная история поисков.
 
-## Scope
-The API reads the public Telegram web preview for a public channel, extracts visible posts, view counts and public links/usernames present in the post HTML. It does not access private groups, enumerate channel members, reveal hidden administrator contacts, or bypass Telegram access restrictions. Search history is stored locally in the browser.
+## Ограничения
+Это анализ одного указанного публичного канала, а не полный каталог TGStat и не эквивалент настольного TGParser. Не выполняется массовый сбор участников/личных контактов, поиск скрытых администраторов, вход в приватные сообщества или отправка тестовых комментариев. Для каталога по тематикам нужен отдельный разрешённый API/источник данных. Прокси только маршрутизирует запросы и не снимает ограничения платформы.
 
-Never commit proxy credentials or API secrets to Git.
+История пока хранится в localStorage конкретного браузера. Для многопользовательского режима потребуется БД и авторизация.
+
+Никогда не коммитьте Telegram-сессии, API secrets, токены ботов или credentials прокси в репозиторий.
