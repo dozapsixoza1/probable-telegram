@@ -131,8 +131,8 @@ export default {
       if ((path === "/api/auth/verify-code" || path === "/api/auth/password") && request.method === "POST") {
         const body = await request.json();
         const saved = await storage(env, id, "get");
-        if (!saved.pending?.session) return json({ error: "Request a login code first." }, 400);
-        const client = await clientFor(env, saved.pending.session);
+        if (!saved.pending?.phone || !saved.pending?.phoneCodeHash) return json({ error: "Request a login code first." }, 400);
+        const client = await clientFor(env, saved.pending.session || "");
         try {
           await client.connect();
           if (path.endsWith("verify-code")) {
