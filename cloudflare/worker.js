@@ -137,13 +137,20 @@ export default {
           await client.connect();
           if (path.endsWith("verify-code")) {
             try {
-              await client.signInUser(credentials(env), { phoneNumber: saved.pending.phone, phoneCodeHash: saved.pending.phoneCodeHash, phoneCode: String(body.code || "") });
+              await client.signInUser(credentials(env), {
+                phoneNumber: saved.pending.phone,
+                phoneCode: async () => String(body.code || ""),
+                onError: async () => false,
+              });
             } catch (e) {
               if (/SESSION_PASSWORD_NEEDED|password/i.test(String(e?.errorMessage || e?.message))) return json({ ok: false, needPassword: true }, 409);
               throw e;
             }
           } else {
-            await client.signInWithPassword(credentials(env), { password: String(body.password || "") });
+            await client.signInWithPassword(credentials(env), {
+              password: async () => String(body.password || ""),
+              onError: async () => false,
+            });
           }
           if (!(await client.isUserAuthorized())) throw new Error("Telegram did not confirm authorization.");
           await storage(env, id, "save", { session: client.session.save() });
