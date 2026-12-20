@@ -1,0 +1,11 @@
+{
+  "name": "tg-scraper-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "socks-proxy-agent": "^8.0.5",
+    "https-proxy-agent": "^7.0.6"
+  }
+}
