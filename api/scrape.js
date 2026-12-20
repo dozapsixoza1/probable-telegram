@@ -5,12 +5,12 @@ import { HttpsProxyAgent } from 'https-proxy-agent';
 
 function usernameFrom(input) {
   const s=String(input||'').trim();
-  const m=s.match(/(?:https?:\\/\\/)?(?:www\\.)?(?:t\\.me|telegram\\.me)\\/(?:s\\/)?([A-Za-z0-9_]{5,})/i)||s.match(/^@?([A-Za-z0-9_]{5,})$/);
+  const m=s.match(/(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z0-9_]{5,})/i)||s.match(/^@?([A-Za-z0-9_]{5,})$/);
   if(!m) throw new Error('Укажите публичную ссылку https://t.me/channel или @username.');
   return m[1];
 }
 function countOf(v){
-  const s=String(v||'').toLowerCase().replace(/\\s/g,'').replace(',','.');
+  const s=String(v||'').toLowerCase().replace(/\s/g,'').replace(',','.');
   const n=Number.parseFloat(s);if(!Number.isFinite(n))return 0;
   if(s.includes('k')||s.includes('тыс'))return Math.round(n*1e3);
   if(s.includes('m')||s.includes('млн'))return Math.round(n*1e6);
@@ -18,8 +18,8 @@ function countOf(v){
 }
 function proxyAgent(url){
   if(!url)return undefined;
-  if(/^socks[45]?:\\/\\//i.test(url))return new SocksProxyAgent(url);
-  if(/^https?:\\/\\//i.test(url))return new HttpsProxyAgent(url);
+  if(/^socks[45]?:\/\//i.test(url))return new SocksProxyAgent(url);
+  if(/^https?:\/\//i.test(url))return new HttpsProxyAgent(url);
   throw new Error('TG_PROXY_URL должен начинаться с http://, https://, socks4:// или socks5://.');
 }
 function getHtml(url,agent){
@@ -44,7 +44,7 @@ export default async function handler(req,res){
     const requireComments=Boolean(body.requireComments);
     const latestAfter=body.latestAfter?new Date(body.latestAfter+'T00:00:00Z'):null;
     if(latestAfter&&Number.isNaN(latestAfter.getTime()))throw new Error('Некорректная дата последней публикации.');
-    const excluded=new Set(String(body.exclude||'').split(/[\\s,;]+/).map(x=>x.replace(/^@/,'').toLowerCase()).filter(Boolean));
+    const excluded=new Set(String(body.exclude||'').split(/[\s,;]+/).map(x=>x.replace(/^@/,'').toLowerCase()).filter(Boolean));
     if(excluded.has(username.toLowerCase()))throw new Error('Исходный канал находится в списке исключений.');
     const html=await getHtml('https://t.me/s/'+encodeURIComponent(username),proxyAgent(process.env.TG_PROXY_URL||''));
     const $=cheerio.load(html);
@@ -64,7 +64,7 @@ export default async function handler(req,res){
       const names=new Set();
       node.find('a[href]').each((__,a)=>{
         const href=$(a).attr('href')||'';
-        const match=href.match(/(?:https?:\\/\\/)?(?:www\\.)?t\\.me\\/([A-Za-z0-9_]{5,})/i);
+        const match=href.match(/(?:https?:\/\/)?(?:www\.)?t\.me\/([A-Za-z0-9_]{5,})/i);
         if(match&&!['share','addstickers','joinchat'].includes(match[1].toLowerCase())&&match[1].toLowerCase()!==username.toLowerCase()&&!excluded.has(match[1].toLowerCase()))names.add(match[1]);
       });
       for(const name of names)found.set(name.toLowerCase(),{username:name,url:'https://t.me/'+name,source:postUrl||'Текст публикации'});
