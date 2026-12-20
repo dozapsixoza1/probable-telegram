@@ -114,7 +114,7 @@ export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     const path = new URL(request.url).pathname;
-    if (path === "/health") return json({ ok: true, service: "GUALA MTProto API", version: "0.1.0" });
+    if (path === "/health") return json({ ok: true, service: "GUALA MTProto API", version: "0.1.1", config: { adminId: Boolean(env.ADMIN_TG_ID), botToken: Boolean(env.TELEGRAM_BOT_TOKEN), apiId: Boolean(env.TG_API_ID), apiHash: Boolean(env.TG_API_HASH), sessionKey: Boolean(env.SESSION_ENCRYPTION_KEY), sessions: Boolean(env.SESSIONS) } });
     try {
       const id = await owner(request, env);
       if (path === "/api/auth/send-code" && request.method === "POST") {
