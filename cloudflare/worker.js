@@ -59,22 +59,46 @@ function channelLinks(text) {
   return [...found];
 }
 export class GualaSessionStore {
-  constructor(ctx) { this.ctx = ctx; }
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+  async seal(value) {
+    const raw = this.env.SESSION_ENCRYPTION_KEY || "";
+    if (!raw) throw new Error("Set SESSION_ENCRYPTION_KEY secret before connecting Telegram.");
+    const keyBytes = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
+    if (keyBytes.length !== 32) throw new Error("SESSION_ENCRYPTION_KEY must be base64 for exactly 32 random bytes.");
+    const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = new TextEncoder().encode(JSON.stringify(value));
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data);
+    const bytes = new Uint8Array(iv.length + encrypted.byteLength);
+    bytes.set(iv); bytes.set(new Uint8Array(encrypted), iv.length);
+    return btoa(String.fromCharCode(...bytes));
+  }
+  async open(value) {
+    if (!value) return null;
+    const raw = this.env.SESSION_ENCRYPTION_KEY || "";
+    if (!raw) throw new Error("SESSION_ENCRYPTION_KEY secret is missing.");
+    const keyBytes = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
+    if (keyBytes.length !== 32) throw new Error("SESSION_ENCRYPTION_KEY must be base64 for exactly 32 random bytes.");
+    const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["decrypt"]);
+    const bytes = Uint8Array.from(atob(value), c => c.charCodeAt(0));
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0,12) }, key, bytes.slice(12));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
   async fetch(request) {
     const path = new URL(request.url).pathname;
     if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
     const body = await request.json().catch(() => ({}));
     if (path === "/get") return Response.json({
-      session: await this.ctx.storage.get("session") || "",
-      pending: await this.ctx.storage.get("pending") || null,
+      session: await this.open(await this.ctx.storage.get("session")) || "",
+      pending: await this.open(await this.ctx.storage.get("pending")),
     });
     if (path === "/save") {
-      await this.ctx.storage.put("session", body.session || "");
+      await this.ctx.storage.put("session", await this.seal(body.session || ""));
       await this.ctx.storage.delete("pending");
       return Response.json({ ok: true });
     }
     if (path === "/pending") {
-      await this.ctx.storage.put("pending", body.pending);
+      await this.ctx.storage.put("pending", await this.seal(body.pending));
       return Response.json({ ok: true });
     }
     if (path === "/clear") {
