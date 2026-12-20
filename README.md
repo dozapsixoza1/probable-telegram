@@ -39,5 +39,9 @@ A minimal Telegram bot webhook is available at `/api/bot`. Configure these Verce
 
 Set the webhook URL in Telegram Bot API to `https://YOUR_DOMAIN/api/bot` and configure the Mini App URL / menu button with BotFather.
 
-### Current engine limitations
-The current `/api/scrape` endpoint still reads public `t.me/s/` pages only. It does **not** inspect comments or user profiles and does not implement MTProto. Several advanced controls are UI placeholders and are not yet applied by the backend. A separate long-running GramJS worker, secure session storage, and job queue are required for the full client specification. The Mini App interface must not be presented as full Guala functionality until that backend exists.
+### Cloudflare MTProto API
+The MTProto API Worker is defined in `cloudflare/worker.js` and configured by `wrangler.jsonc`. It provides `/health`, Telegram account authorization routes under `/api/auth/*`, and `/api/scrape`. The Worker uses a Durable Object for encrypted session storage.
+
+Configure these Cloudflare Worker variables/secrets in the dashboard (never commit their values): `TG_API_ID`, `TG_API_HASH`, `TELEGRAM_BOT_TOKEN`, `ADMIN_TG_ID`, and `SESSION_ENCRYPTION_KEY` (base64-encoded 32-byte key). After adding or changing Worker variables/secrets, deploy a new Worker version so the new configuration is active.
+
+The Mini App must be opened from the Telegram bot so Telegram Web App `initData` is available. The Worker validates that data and restricts account access to the configured `ADMIN_TG_ID`. The analyzer works only with public information available to the connected account; it does not enumerate channel members or bypass Telegram privacy restrictions.
