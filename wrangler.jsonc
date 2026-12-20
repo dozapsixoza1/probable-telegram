@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "probable-telegram",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "SESSIONS", "class_name": "GualaSessionStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GualaSessionStore"] }]
+}
